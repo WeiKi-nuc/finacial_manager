@@ -35,12 +35,13 @@ class Colors:
 class CLI:
     """命令行交互界面"""
     
-    def __init__(self):
+    def __init__(self, test_mode=False):
         """初始化CLI"""
         self.manager = FinanceManager()
         self.visualizer = FinanceVisualizer()
         self.dashboard = Dashboard(self.visualizer)
         self.running = False
+        self.test_mode = test_mode
         
         # 检查是否支持颜色
         self.use_color = sys.platform != 'win32' or 'ANSICON' in os.environ
@@ -163,7 +164,10 @@ class CLI:
         attempts = 3
         while attempts > 0:
             username = input("用户名: ").strip()
-            password = getpass("密码: ")
+            if self.test_mode:
+                password = input("密码: ")
+            else:
+                password = getpass("密码: ")
             
             if self.manager.login(username, password):
                 self._print_success(f"欢迎回来，{username}！")
